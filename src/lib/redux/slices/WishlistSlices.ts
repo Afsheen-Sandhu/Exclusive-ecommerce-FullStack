@@ -15,6 +15,9 @@ const wishlistSlice = createSlice({
   name: "wishlist",
   initialState,
   reducers: {
+    setWishlistItems: (state, action: PayloadAction<WishlistItem[]>) => {
+      state.items = action.payload || [];
+    },
     addToWishlist: (state, action: PayloadAction<WishlistItem>) => {
       if (!state.items.find((i) => i.id === action.payload.id)) {
         state.items.push(action.payload);
@@ -29,6 +32,6 @@ const wishlistSlice = createSlice({
   },
 });
 
-export const { addToWishlist, removeFromWishlist, clearWishlist } =
+export const { setWishlistItems, addToWishlist, removeFromWishlist, clearWishlist } =
   wishlistSlice.actions;
 export default wishlistSlice.reducer;

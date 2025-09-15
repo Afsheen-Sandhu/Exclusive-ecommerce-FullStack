@@ -52,7 +52,7 @@ export const InputField: React.FC<InputFieldProps> = ({
   return (
     <div className="inline-flex flex-col w-full">
       {label && (
-        <label className="mb-1 text-sm font-medium text-neutral">{label}</label>
+        <label className="mb-1 text-sm font-medium ">{label}</label>
       )}
       <div
         className={cn(inputVariants({ variant, sizes }), "w-full", className)}
@@ -63,7 +63,7 @@ export const InputField: React.FC<InputFieldProps> = ({
           </span>
         )}
         <input
-          className="flex-1 bg-transparent border-none outline-none text-neutral placeholder:text-neutral/50 dark:placeholder:text-neutral/70 h-full leading-none text-left"
+          className="flex-1 bg-transparent border-none outline-none   h-full leading-none text-left"
           {...props}
         />
 

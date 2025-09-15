@@ -18,6 +18,7 @@ export default function ProfileImage({ user, onUpload }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+  
 
   // Update preview when user changes
   useEffect(() => {
@@ -53,8 +54,7 @@ export default function ProfileImage({ user, onUpload }: Props) {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (!file) return;
 
     setLoading(true);
@@ -95,14 +95,14 @@ export default function ProfileImage({ user, onUpload }: Props) {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <div className="bg-[var(--background)] rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-8 py-6 border-b border-gray-100">
-        <h2 className="text-2xl font-bold text-gray-900">Profile Picture</h2>
-        <p className="text-gray-600 mt-1">Update your profile photo</p>
+      <div className="bg-[var(--background)] px-8 py-6 border-b border-gray-100">
+        <h2 className="text-2xl font-bold ">Profile Picture</h2>
+        <p className="text-gray-400 mt-1">Update your profile photo</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="p-8">
+      <div className="p-8">
         <div className="space-y-8">
           {/* Profile Image Display */}
           <div className="flex justify-center">
@@ -117,14 +117,14 @@ export default function ProfileImage({ user, onUpload }: Props) {
                 />
                 
                 {/* Camera overlay on hover */}
-                <div className="absolute inset-0 bg-black bg-opacity-40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                  <Camera className="text-white" size={24} />
+                <div className="absolute inset-0 bg-neutral/0 text-accent-content  rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                  <Camera className="" size={24} />
                 </div>
               </div>
               
               {/* Upload indicator */}
               {file && (
-                <div className="absolute -bottom-2 -right-2 bg-green-500 text-white rounded-full p-2 shadow-lg">
+                <div className="absolute -bottom-2 -right-2 bg-green-500  rounded-full p-2 shadow-lg">
                   <Check size={16} />
                 </div>
               )}
@@ -139,34 +139,33 @@ export default function ProfileImage({ user, onUpload }: Props) {
             className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-200 ${
               isDragOver
                 ? "border-blue-400 bg-blue-50"
-                : "border-gray-300 hover:border-gray-400 hover:bg-gray-50"
+                : "border-gray-300 hover:border-gray-400 hover:bg-neutral/50 "
             }`}
           >
             <div className="flex flex-col items-center space-y-4">
-              <div className={`p-4 rounded-full ${isDragOver ? "bg-blue-100" : "bg-gray-100"} transition-colors duration-200`}>
-                <Upload className={`${isDragOver ? "text-blue-600" : "text-gray-600"} transition-colors duration-200`} size={32} />
+              <div className={`p-4 rounded-full ${isDragOver ? "bg-secondary" : "bg-primary"} transition-colors duration-200`}>
+                <Upload className={`${isDragOver ? "text-blue-600" : "text-gray-400"} transition-colors duration-200`} size={32} />
               </div>
               
-              <div>
-                <p className="text-lg font-medium text-gray-900">
+              <div className="text-center">
+                <div className="text-lg font-medium">
                   Drop your image here, or{" "}
-                  <label className="text-blue-600 hover:text-blue-700 cursor-pointer font-semibold">
+                  <label htmlFor="profile-file-input" className="text-blue-600 hover:text-blue-700 cursor-pointer font-semibold">
                     browse
-                    <InputField 
-                      type="file" 
-                      accept="image/*" 
-                      onChange={handleFileChange}
-                      className="hidden"
-                    />
                   </label>
-                </p>
-                <p className="text-sm text-gray-500 mt-1">
-                  PNG, JPG, GIF up to 10MB
-                </p>
+                </div>
+                <input
+                  id="profile-file-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <div className="text-sm mt-1">PNG, JPG, GIF up to 10MB</div>
               </div>
 
               {file && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3 w-full max-w-xs">
+                <div className="bg-[var(--background)] border border-green-200 rounded-lg p-3 w-full max-w-xs">
                   <p className="text-green-800 text-sm font-medium flex items-center">
                     <Check size={16} className="mr-2" />
                     {file.name}
@@ -183,12 +182,13 @@ export default function ProfileImage({ user, onUpload }: Props) {
           {file && (
             <div className="flex justify-center">
               <Button
-                type="submit"
+                type="button"
+                onClick={handleSubmit}
+                variant="solid"
+                size="xl"
                 label={loading ? "Uploading..." : "Upload Image"}
-                className={`px-8 py-3 font-semibold rounded-lg transition-all duration-200 ${
-                  loading
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                className={`px-2 whitespace-nowrap ${
+                  loading ? "bg-gray-400 cursor-not-allowed" : "bg-secondary text-white hover:bg-primary"
                 }`}
                 disabled={loading}
               />
@@ -198,11 +198,11 @@ export default function ProfileImage({ user, onUpload }: Props) {
           {loading && (
             <div className="flex items-center justify-center space-x-2">
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-              <span className="text-gray-600">Processing your image...</span>
+              <span className="text-white">Processing your image...</span>
             </div>
           )}
         </div>
-      </form>
+      </div>
     </div>
   );
 }

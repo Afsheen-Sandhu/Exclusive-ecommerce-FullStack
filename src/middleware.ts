@@ -1,7 +1,7 @@
 // middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import jwt from "jsonwebtoken";
+import { jwtVerify } from 'jose';
 
 const PUBLIC_ROUTES = [
   "/",              // home
@@ -14,8 +14,11 @@ const PUBLIC_ROUTES = [
   "/login",
 ];
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const token = req.cookies.get("token")?.value;
+
+  console.log("[MIDDLEWARE] Path:", pathname, "Token present:", !!token);
 
   // ✅ check if route is public
   const isPublic = PUBLIC_ROUTES.some((route) => {
@@ -23,25 +26,48 @@ export function middleware(req: NextRequest) {
     return route === pathname;
   });
 
-  // ✅ read token from cookies
-  const token = req.cookies.get("token")?.value;
-
+  // 🚨 no token + private route → redirect to login
   if (!isPublic && !token) {
-    // not logged in and trying to access protected route → redirect to login
-    const loginUrl = new URL("/login", req.url);
-    return NextResponse.redirect(loginUrl);
+    console.log("[MIDDLEWARE] No token, redirecting to /login");
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
+  // 🚨 already logged in → prevent /login & /signup
   if ((pathname === "/login" || pathname === "/signup") && token) {
-    // already logged in → redirect to dashboard
-    const dashboardUrl = new URL("/", req.url);
-    return NextResponse.redirect(dashboardUrl);
+    console.log("[MIDDLEWARE] Already logged in, redirecting to /");
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
+  if (token) {
+    try {
+      // jose expects a Uint8Array secret
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
+      const { payload } = await jwtVerify(token, secret);
+      console.log("[MIDDLEWARE] Decoded role:", payload.role);
+
+      // 🚨 block admins from /profile
+      if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+        if (payload.role === "admin") {
+          console.log("[MIDDLEWARE] Admin trying to access /profile, redirecting to /admin/dashboard/profile");
+          return NextResponse.redirect(new URL("/admin/dashboard/profile", req.url));
+        }
+      }
+
+      // 🚨 block non-admins from /admin/*
+      if (pathname.startsWith("/admin") && payload.role !== "admin") {
+        console.log("[MIDDLEWARE] Non-admin trying to access /admin, redirecting to /");
+        return NextResponse.redirect(new URL("/", req.url));
+      }
+    } catch (err) {
+      console.error("[MIDDLEWARE] Invalid token", err);
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
   }
 
   return NextResponse.next();
 }
 
-// ✅ run middleware on all routes
+// ✅ enforce on all relevant routes
 export const config = {
   matcher: [
     "/admin/:path*",

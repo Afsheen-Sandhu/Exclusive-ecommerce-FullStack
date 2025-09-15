@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Package, Users, Menu } from "lucide-react";
+import { Home, Package, Users, Menu, User } from "lucide-react";
 import { useState } from "react";
 import Drawer from "@/components/ui/drawer"; // reusable drawer component
 
@@ -14,6 +14,11 @@ const links = [
     icon: <Package size={18} />,
   },
   { name: "Users", href: "/admin/users", icon: <Users size={18} /> },
+  {
+    name: "Profile",
+    href: "/admin/dashboard/profile",
+    icon: <User size={18} />,
+  }
 ];
 
 export default function Sidebar() {

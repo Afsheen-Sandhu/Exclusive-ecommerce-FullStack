@@ -1,6 +1,6 @@
 import ProfilePage from "@/components/profile";
 
-export default function Products() {
+export default function Profile() {
   return <>
     <ProfilePage />
   </>;

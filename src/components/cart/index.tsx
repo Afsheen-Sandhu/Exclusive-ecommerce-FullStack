@@ -111,9 +111,15 @@ export default function Cart() {
               <span>Total</span>
               <span>${total.toFixed(2)}</span>
             </div>
-            <button className="w-full mt-6 bg-primary hover:bg-blue-600 text-white py-3   shadow">
-              Checkout
-            </button>
+            <Link href="/checkout">
+            <Button className="w-full mt-6 bg-primary hover:bg-blue-600 text-white py-3   " label="Proceed to Checkout"
+            size="lg"
+            variant="solid"
+            />
+            </Link>
+            
+              
+         
           </div>
         </div>
       )}

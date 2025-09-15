@@ -48,6 +48,7 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
       email: formData.get("email"),
       password: formData.get("newPassword") || undefined,
       profilePic: user.profilePic,
+      address: formData.get("address") ?? undefined,
     };
 
     try {
@@ -69,9 +70,9 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-[var(--background)]">
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left: Profile Image */}
           <div className="lg:col-span-4">
@@ -79,61 +80,74 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
           </div>
 
           {/* Center: Profile Form */}
-          <div className="lg:col-span-5">
-            <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="lg:col-span-8">
+            <form onSubmit={handleSubmit} className="bg-[var(--background)] border border-secondary overflow-hidden">
               
               {/* Header */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-8 py-6 border-b border-gray-100">
+              <div className="px-6 py-4 border-b border-secondary">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 bg-blue-100 rounded-lg">
-                    <User className="text-blue-600" size={20} />
+                  <div className="p-2 bg-primary/15 rounded">
+                    <User className="text-primary" size={20} />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Personal Information</h2>
-                    <p className="text-gray-600 text-sm">Update your account details</p>
+                    <h2 className="text-xl font-semibold">Personal Information</h2>
+                    <p className="text-sm text-muted-foreground">Update your account details</p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-8 space-y-6">
-                {/* Name Field */}
-                <div className="space-y-2">
-                  <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700">
-                    <User size={16} />
-                    <span>Full Name</span>
-                  </label>
-                  <InputField
-                    defaultValue={user.name}
-                    name="name"
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition-colors duration-200"
-                    placeholder="Enter your full name"
-                  />
+              <div className="p-6 space-y-6">
+                {/* Name + Email Fields (two columns on large) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="flex items-center space-x-2 text-sm font-medium">
+                      <User size={16} />
+                      <span>Full Name</span>
+                    </label>
+                    <InputField
+                      defaultValue={user.name}
+                      name="name"
+                      onChange={handleInputChange}
+                      className="w-full"
+                      placeholder="Enter your full name"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="flex items-center space-x-2 text-sm font-medium">
+                      <Mail size={16} />
+                      <span>Email Address</span>
+                    </label>
+                    <InputField
+                      defaultValue={user.email}
+                      name="email"
+                      type="email"
+                      onChange={handleInputChange}
+                      className="w-full"
+                      placeholder="Enter your email address"
+                    />
+                  </div>
                 </div>
 
-                {/* Email Field */}
+                {/* Address Field */}
                 <div className="space-y-2">
-                  <label className="flex items-center space-x-2 text-sm font-semibold text-gray-700">
-                    <Mail size={16} />
-                    <span>Email Address</span>
-                  </label>
+                  <label className="text-sm font-medium">Address</label>
                   <InputField
-                    defaultValue={user.email}
-                    name="email"
-                    type="email"
+                    defaultValue={user.address || ""}
+                    name="address"
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition-colors duration-200"
-                    placeholder="Enter your email address"
+                    className="w-full"
+                    placeholder="Enter your address"
                   />
                 </div>
 
                 {/* Password Section */}
-                <div className="pt-6 border-t border-gray-200">
+                <div className="pt-6 border-t border-secondary">
                   <div className="flex items-center space-x-2 mb-6">
-                    <div className="p-2 bg-orange-100 rounded-lg">
-                      <Lock className="text-orange-600" size={16} />
+                    <div className="p-2 bg-secondary/30 rounded">
+                      <Lock className="text-secondary-foreground" size={16} />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900">Change Password</h3>
+                    <h3 className="text-base font-semibold">Change Password</h3>
                   </div>
                   
                   <div className="space-y-4">
@@ -145,7 +159,7 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
                           name="oldPassword"
                           type={showPasswords.old ? "text" : "password"}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition-colors duration-200"
+                          className="w-full pr-12"
                           placeholder="Enter current password"
                         />
                         <button
@@ -166,7 +180,7 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
                           name="newPassword"
                           type={showPasswords.new ? "text" : "password"}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition-colors duration-200"
+                          className="w-full pr-12"
                           placeholder="Enter new password"
                         />
                         <button
@@ -187,7 +201,7 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
                           name="confirmPassword"
                           type={showPasswords.confirm ? "text" : "password"}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition-colors duration-200"
+                          className="w-full pr-12"
                           placeholder="Confirm new password"
                         />
                         <button
@@ -207,13 +221,12 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
                   <Button
                     type="submit"
                     variant="solid"
-                    
-                    className={`w-full flex items-center justify-center space-x-2 py-4 font-semibold rounded-lg transition-all duration-200 ${
-                      loading 
-                        ? "bg-gray-400 cursor-not-allowed" 
-                        : formChanged 
-                          ? "bg-primary hover:bg-blue-600 text-white shadow-md hover:shadow-lg transform hover:-translate-y-0.5" 
-                          : "bg-gray-500 text-white "
+                    className={`w-full flex items-center justify-center space-x-2 py-3 font-semibold transition-all duration-200 ${
+                      loading
+                        ? "bg-gray-400 text-white cursor-not-allowed"
+                        : formChanged
+                          ? "bg-primary text-primary-foreground hover:opacity-90 shadow-sm"
+                          : "bg-secondary/60 text-muted-foreground cursor-not-allowed"
                     }`}
                     label="Save Changes"
                     size="md"
@@ -235,34 +248,11 @@ export default function PersonalInfoForm({ user, setUser }: Props) {
 
                 {loading && (
                   <div className="text-center">
-                    <p className="text-sm text-gray-600">Updating your profile...</p>
+                    <p className="text-sm text-muted-foreground">Updating your profile...</p>
                   </div>
                 )}
               </div>
             </form>
-          </div>
-
-          {/* Right: Welcome Panel */}
-          <div className="lg:col-span-3">
-            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl shadow-lg p-8 h-fit">
-              <div className="text-center">
-                <div className="w-16 h-16 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <User size={32} />
-                </div>
-                <h2 className="text-2xl font-bold mb-2">Welcome back!</h2>
-                <p className="text-lg font-medium text-blue-100 mb-4">{user.name} 👋</p>
-                <p className="text-sm text-blue-100 opacity-90 leading-relaxed">
-                  Manage your personal information, update your password, and keep your account secure all in one place.
-                </p>
-              </div>
-              
-              <div className="mt-8 pt-6 border-t border-blue-500 border-opacity-30">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-blue-200">Account Status</span>
-                  <span className="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium">Active</span>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>

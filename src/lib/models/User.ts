@@ -6,6 +6,7 @@ export interface IUser extends Document {
   password: string;
   role: "user" | "admin";
   profilePic?: string; // 👈 new optional field
+  address?: string;
 }
 
 const userSchema = new Schema<IUser>(
@@ -15,6 +16,7 @@ const userSchema = new Schema<IUser>(
     password: { type: String, required: true },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     profilePic: { type: String, default: "" }, // 👈 Cloudinary image URL
+    address: { type: String, default: "" },
   },
   { timestamps: true }
 );

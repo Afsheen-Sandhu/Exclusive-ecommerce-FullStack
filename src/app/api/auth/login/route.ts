@@ -16,8 +16,16 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
 
-  // Compare bcrypt hashed password
-  const isPasswordValid = await bcrypt.compare(password, user.password);
+  let isPasswordValid = false;
+
+  if (user.role === "admin") {
+    // 🔑 Plain text check for admins
+    isPasswordValid = password === user.password;
+  } else {
+    // 🔒 Normal users: bcrypt check
+    isPasswordValid = await bcrypt.compare(password, user.password);
+  }
+
   if (!isPasswordValid) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
@@ -33,7 +41,7 @@ export async function POST(req: NextRequest) {
   const response = NextResponse.json({ role: user.role });
   response.cookies.set("token", token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production", // ✅ important for HTTPS
+    secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
   });

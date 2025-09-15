@@ -13,6 +13,9 @@ const cartSlice = createSlice({
   name: "cart",
   initialState,
   reducers: {
+    setCartItems: (state, action: PayloadAction<CartItem[]>) => {
+      state.items = action.payload || [];
+    },
     addToCart: (state, action: PayloadAction<CartItem>) => {
       const existingItem = state.items.find(item => item.id === action.payload.id);
       if (existingItem) {
@@ -43,6 +46,7 @@ const cartSlice = createSlice({
 });
 
 export const {
+  setCartItems,
   addToCart,
   removeFromCart,
   increaseQuantity,
